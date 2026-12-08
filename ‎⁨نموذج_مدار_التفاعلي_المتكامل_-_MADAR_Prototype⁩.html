@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مدار | MADAR — البطاقة الذكية متعددة المحافظ</title>
+  <style>
+    :root {
+      --bg-outer: #040806;
+      --bg-shell: #070e0b;
+      --bg-surface: #0d1713;
+      --bg-card: #12201b;
+      --bg-elevated: #182a23;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(52, 211, 153, 0.3);
+      --emerald-core: #10b981;
+      --emerald-light: #34d399;
+      --emerald-mid: #13543d;
+      --gold: #e5b95c;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.38);
+      --amber-text: #fcd34d;
+      --rose-bg: rgba(244, 63, 94, 0.13);
+      --rose-border: rgba(244, 63, 94, 0.4);
+      --rose-text: #fda4af;
+      --text-primary: #f4f8f6;
+      --text-secondary: #98aea4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-outer);
+      color: var(--text-primary);
+      font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+      direction: rtl;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    /* غلاف التطبيق */
+    .phone-frame {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      max-height: 860px;
+      background: var(--bg-shell);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding: 16px;
+      }
+      .phone-frame {
+        height: min(840px, calc(100dvh - 32px));
+        border-radius: 34px;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
+      }
+    }
+
+    /* الهيدر العلوي */
+    .top-bar {
+      height: 62px;
+      padding: 0 16px;
+      background: rgba(10, 18, 15, 0.96);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #134e39, #09241b);
+      border: 1px solid var(--border-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-name-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.2;
+    }
+
+    .brand-ar {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .brand-en {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: var(--emerald-light);
+    }
+
+    .brand-tagline {
+      font-size: 10px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .reset-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: #e6efea;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .reset-btn:hover {
+      background: #21372e;
+    }
+
+    .reset-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* منطقة المحتوى القابلة للتمرير */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 104px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: none;
+    }
+
+    .scroll-area::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* البطاقة الرئيسية */
+    .hero-card {
+      background:
+        radial-gradient(circle at 86% 14%, rgba(52, 211, 153, 0.24) 0%, transparent 48%),
+        radial-gradient(circle at 14% 88%, rgba(229, 185, 92, 0.13) 0%, transparent 50%),
+        linear-gradient(148deg, #13533c 0%, #092b1f 58%, #061812 100%);
+      border: 1px solid var(--border-accent);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 18px 34px rgba(0, 0, 0, 0.65);
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: rgba(236, 253, 245, 0.88);
+    }
+
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald-light);
+      flex-shrink: 0;
+    }
+
+    .dot.frozen {
+      background: var(--amber-text);
+    }
+
+    .hero-balance-block {
+      text-align: center;
+      margin: 14px 0 16px;
+    }
+
+    .hero-balance-line {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .icon-circle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .hero-amount {
+      font-size: 31px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .hero-subtitle {
+      font-size: 11px;
+      color: rgba(209, 250, 229, 0.78);
+      margin-top: 4px;
+    }
+
+    .action-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .action-tile {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 15px;
+      padding: 10px 6px;
+      color: #ecfdf5;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .action-tile:active {
+      transform: scale(0.97);
+    }
+
+    .action-tile.primary-add {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: rgba(52, 211, 153, 0.48);
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .drawer-box {
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .drawer-trigger {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #d1fae5;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .drawer-content {
+      padding: 4px 14px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stacked-meter {
+      height: 9px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 2px;
+      display: flex;
+      gap: 2px;
+      overflow: hidden;
+    }
+
+    .legend-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+      font-size: 10px;
+      color: #d1fae5;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .legend-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* عناوين الأقسام */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    .section-heading {
+      font-size: 13px;
+      font-weight: 800;
+      color: #f1f5f9;
+    }
+
+    .section-note {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* شبكة المحافظ */
+    .wallets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+    }
+
+    .wallet-tile {
+      background:
+        radial-gradient(circle at 90% 12%, rgba(52, 211, 153, 0.15) 0%, transparent 55%),
+        linear-gradient(155deg, #162922 0%, #0e1a16 65%, #09120f 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 14px;
+      min-height: 146px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: right;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 24px rgba(0, 0, 0, 0.55);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .wallet-tile:hover {
+      border-color: var(--border-accent);
+    }
+
+    .wallet-tile:active {
+      transform: scale(0.97);
+    }
+
+    .wallet-tile.negative {
+      border-color: var(--rose-border);
+    }
+
+    .tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .state-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .state-badge.locked {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    .state-badge.open {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      color: var(--emerald-light);
+    }
+
+    .tile-mode {
+      font-size: 10px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .tile-balance {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+      margin: 10px 0;
+    }
+
+    .tile-balance.negative {
+      color: var(--rose-text);
+    }
+
+    .tile-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .tile-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #e6efea;
+    }
+
+    .tile-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 99px;
+    }
+
+    /* الحاويات والأدوات */
+    .card-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .inner-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .field-input, .field-select {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 9px 11px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .field-input:focus, .field-select:focus {
+      border-color: var(--emerald-core);
+    }
+
+    .btn-emerald {
+      background: var(--emerald-mid);
+      border: 1px solid rgba(52, 211, 153, 0.36);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-emerald:active {
+      transform: scale(0.98);
+    }
+
+    .btn-dark {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: #e6efea;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .btn-dark:active {
+      transform: scale(0.98);
+    }
+
+    /* بطاقة الدفع الافتراضية ونقاط البيع */
+    .payment-card {
+      background:
+        radial-gradient(circle at 85% 18%, rgba(52, 211, 153, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 12% 85%, rgba(229, 185, 92, 0.16) 0%, transparent 50%),
+        linear-gradient(135deg, #165942 0%, #0b2d21 58%, #061812 100%);
+      border: 1px solid var(--border-accent);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 18px 34px rgba(0, 0, 0, 0.72);
+    }
+
+    .emv-chip {
+      width: 42px;
+      height: 30px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #fde68a, #d97706);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .merchant-row {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: right;
+      font-family: inherit;
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .merchant-row:hover {
+      border-color: var(--border-accent);
+    }
+
+    .merchant-row:active {
+      transform: scale(0.98);
+    }
+
+    .merchant-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    /* شبكة خدمات التحويل المقسمة */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .service-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 13px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      color: #ffffff;
+      min-height: 102px;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .service-tile:hover {
+      border-color: var(--border-accent);
+      background: var(--bg-elevated);
+    }
+
+    .service-tile:active {
+      transform: scale(0.97);
+    }
+
+    .service-tile.active-service {
+      border-color: var(--emerald-light);
+      background: rgba(16, 185, 129, 0.16);
+    }
+
+    .service-icon-ring {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .service-icon-ring.gold-ring {
+      background: rgba(229, 185, 92, 0.14);
+      border-color: rgba(229, 185, 92, 0.36);
+    }
+
+    .service-label {
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: #f1f5f9;
+    }
+
+    /* الفاتورة الرقمية */
+    .invoice-card {
+      background: linear-gradient(180deg, #162520 0%, #0d1714 100%);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 24px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .invoice-card.declined {
+      border-color: var(--amber-border);
+    }
+
+    .perforation {
+      border-top: 1.5px dashed rgba(152, 174, 164, 0.35);
+      margin: 2px 0;
+      position: relative;
+    }
+
+    .perforation::before,
+    .perforation::after {
+      content: "";
+      position: absolute;
+      top: -8px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--bg-shell);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .perforation::before {
+      right: -26px;
+    }
+
+    .perforation::after {
+      left: -26px;
+    }
+
+    .invoice-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 13px;
+      padding: 9px 12px;
+      font-size: 12px;
+    }
+
+    /* إشعار الحالة */
+    .notice-banner {
+      position: absolute;
+      bottom: 80px;
+      left: 14px;
+      right: 14px;
+      background: rgba(24, 42, 35, 0.97);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #ecfdf5;
+      border-radius: 16px;
+      padding: 11px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.85);
+      z-index: 30;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* شريط التنقل السفلي: محافظ | تحويل | بطاقتي | الإعدادات */
+    .dock-nav {
+      position: absolute;
+      bottom: 12px;
+      left: 10px;
+      right: 10px;
+      background: rgba(12, 20, 17, 0.97);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 5px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.85);
+      z-index: 20;
+    }
+
+    .dock-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      padding: 10px 6px;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .dock-btn.active {
+      background: var(--emerald-mid);
+      border-color: rgba(52, 211, 153, 0.35);
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .dock-btn.card-tab {
+      background: rgba(24, 42, 35, 0.92);
+      border-color: rgba(52, 211, 153, 0.3);
+      color: var(--emerald-light);
+      font-weight: 800;
+    }
+
+    .dock-btn.card-tab.active {
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      border-color: #6ee7b7;
+      color: #04130e;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- الهيدر العلوي -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.5" stroke="#34d399" stroke-width="2.2" stroke-dasharray="36 12" />
+            <circle cx="12" cy="12" r="3" fill="#e5b95c" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name-line">
+            <span class="brand-ar">مدار</span>
+            <span class="brand-en">MADAR</span>
+          </div>
+          <div class="brand-tagline">بطاقة واحدة • محافظ مستقلة • توجيه تلقائي</div>
+        </div>
+      </div>
+      <button type="button" class="reset-btn" onclick="resetPrototype()">إعادة ضبط</button>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main id="main-content" class="scroll-area"></main>
+
+    <!-- إشعار منبثق -->
+    <div id="notice-banner" class="notice-banner hidden">
+      <span id="notice-text" style="line-height:1.5;"></span>
+      <button type="button" onclick="hideNotice()" style="background:none;border:none;color:var(--emerald-light);font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0;">إغلاق</button>
+    </div>
+
+    <!-- شريط التنقل السفلي -->
+    <nav class="dock-nav" aria-label="التنقل الرئيسي">
+      <button type="button" id="tab-wallets" class="dock-btn" onclick="setTab('wallets')">محافظ</button>
+      <button type="button" id="tab-transfer" class="dock-btn" onclick="setTab('transfer')">تحويل</button>
+      <button type="button" id="tab-card" class="dock-btn card-tab" onclick="setTab('card')">بطاقتي</button>
+      <button type="button" id="tab-settings" class="dock-btn" onclick="setTab('settings')">الإعدادات</button>
+    </nav>
+  </div>
+
+  <script>
+    function createDefaultState() {
+      return {
+        tab: 'wallets',
+        openWalletId: null,
+        hideAmounts: false,
+        showDistribution: false,
+        showAddFundsPanel: false,
+        showNewWalletPanel: false,
+        showCardsPanel: false,
+        mainBalance: 1450,
+        externalSource: 'مصرف الراجحي •••• 7104',
+        lastDeposit: null,
+        cardFrozen: false,
+        activeService: 'mobile',
+        lastTransfer: null,
+        lastPaymentInvoice: null,
+        learnedMerchants: {},
+        wallets: [
+          {
+            id: 'fuel',
+            name: 'البنزين والتنقل',
+            icon: '⛽',
+            allocated: 600,
+            spent: 0,
+            locked: false,
+            fallbackMode: 'none',
+            sourceWalletId: 'groceries'
+          },
+          {
+            id: 'groceries',
+            name: 'المقاضي والسوبرماركت',
+            icon: '🛒',
+            allocated: 1150,
+            spent: 0,
+            locked: false,
+            fallbackMode: 'none',
+            sourceWalletId: 'obligations'
+          },
+          {
+            id: 'dining',
+            name: 'المطاعم والقهوة',
+            icon: '☕',
+            allocated: 520,
+            spent: 0,
+            locked: false,
+            fallbackMode: 'transfer_wallet',
+            sourceWalletId: 'groceries'
+          },
+          {
+            id: 'leisure',
+            name: 'الترفيه والكشتات',
+            icon: '🎬',
+            allocated: 500,
+            spent: 0,
+            locked: true,
+            fallbackMode: 'none',
+            sourceWalletId: 'groceries'
+          },
+          {
+            id: 'obligations',
+            name: 'الالتزامات والاحتياطي',
+            icon: '🛡️',
+            allocated: 7500,
+            spent: 0,
+            locked: true,
+            fallbackMode: 'none',
+            sourceWalletId: 'groceries'
+          }
+        ],
+        transactions: [
+          { id: 101, walletId: 'fuel', merchant: 'محطة الدريس', mcc: 'وقود MCC 5541', amount: 85, time: 'اليوم • 11:20 ص' },
+          { id: 102, walletId: 'groceries', merchant: 'أسواق التميمي', mcc: 'سوبرماركت MCC 5411', amount: 240, time: 'أمس • 08:45 م' },
+          { id: 103, walletId: 'dining', merchant: 'هاف مليون', mcc: 'مقاهي MCC 5814', amount: 24, time: 'أمس • 05:10 م' }
+        ]
+      };
+    }
+
+    let appState = createDefaultState();
+    let noticeTimeout = null;
+
+    function getWalletById(id) {
+      return appState.wallets.find(w => w.id === id) || null;
+    }
+
+    function getAvailableBalance(wallet) {
+      return wallet.allocated - wallet.spent;
+    }
+
+    function formatSar(amount) {
+      if (appState.hideAmounts) return '•••••';
+      return amount.toLocaleString('en-US') + ' ر.س';
+    }
+
+    function showNotice(message) {
+      const banner = document.getElementById('notice-banner');
+      const text = document.getElementById('notice-text');
+      if (!banner || !text) return;
+      text.textContent = message;
+      banner.classList.remove('hidden');
+      clearTimeout(noticeTimeout);
+      noticeTimeout = setTimeout(hideNotice, 3600);
+    }
+
+    function hideNotice() {
+      const banner = document.getElementById('notice-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function resetPrototype() {
+      appState = createDefaultState();
+      renderView();
+      showNotice('تمت إعادة ضبط النموذج والمحافظ والعمليات بنجاح.');
+    }
+
+    function setTab(nextTab) {
+      appState.tab = nextTab;
+      if (nextTab !== 'wallets') {
+        appState.openWalletId = null;
+        appState.showAddFundsPanel = false;
+        appState.showNewWalletPanel = false;
+        appState.showCardsPanel = false;
+      }
+      renderView();
+      const main = document.getElementById('main-content');
+      if (main) main.scrollTop = 0;
+    }
+
+    function openWalletPage(id) {
+      appState.tab = 'wallets';
+      appState.openWalletId = id;
+      appState.showAddFundsPanel = false;
+      appState.showNewWalletPanel = false;
+      appState.showCardsPanel = false;
+      renderView();
+      const main = document.getElementById('main-content');
+      if (main) main.scrollTop = 0;
+    }
+
+    function backToWallets() {
+      appState.openWalletId = null;
+      renderView();
+    }
+
+    function toggleAmountsVisibility() {
+      appState.hideAmounts = !appState.hideAmounts;
+      renderView();
+    }
+
+    function toggleDistributionDrawer() {
+      appState.showDistribution = !appState.showDistribution;
+      renderView();
+    }
+
+    function toggleLockInsideWallet(id) {
+      const wallet = getWalletById(id);
+      if (!wallet) return;
+      wallet.locked = !wallet.locked;
+      renderView();
+      showNotice(
+        wallet.locked
+          ? `🔒 تم قفل محفظة «${wallet.name}» ضد الصرف العشوائي.`
+          : `🔓 تم فتح محفظة «${wallet.name}».`
+      );
+    }
+
+    function depositToMainCard(rawAmount) {
+      const amount = Number(rawAmount);
+      if (isNaN(amount) || amount <= 0) {
+        showNotice('أدخل مبلغاً صحيحاً أكبر من صفر.');
+        return;
+      }
+
+      appState.mainBalance += amount;
+      const now = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+      const source = appState.externalSource || 'مصرف الراجحي •••• 7104';
+
+      appState.transactions.unshift({
+        id: Date.now(),
+        walletId: null,
+        merchant: `إضافة أموال من ${source}`,
+        mcc: 'إيداع في الرصيد العام للبطاقة',
+        amount,
+        time: `اليوم • ${now}`
+      });
+
+      appState.lastDeposit = {
+        refCode: 'DEP-' + Math.floor(100000 + Math.random() * 900000),
+        time: `اليوم • ${now}`,
+        source,
+        amount
+      };
+
+      appState.showAddFundsPanel = false;
+      renderView();
+      showNotice(`تمت إضافة ${amount.toLocaleString('en-US')} ر.س إلى الرصيد العام في البطاقة الرئيسية من ${source}.`);
+    }
+
+    function allocateFromMainBalance(walletId, rawAmount) {
+      const wallet = getWalletById(walletId);
+      const amount = Number(rawAmount);
+      if (!wallet || isNaN(amount) || amount <= 0) {
+        showNotice('أدخل مبلغاً صحيحاً للتوزيع.');
+        return;
+      }
+      if (amount > appState.mainBalance) {
+        showNotice('المبلغ المطلوب أكبر من الرصيد العام المتاح في البطاقة.');
+        return;
+      }
+
+      appState.mainBalance -= amount;
+      wallet.allocated += amount;
+      renderView();
+      showNotice(`تم توزيع ${amount.toLocaleString('en-US')} ر.س من الرصيد العام إلى محفظة «${wallet.name}».`);
+    }
+
+    function addBalanceToWallet(id, raw) {
+      const wallet = getWalletById(id);
+      const amount = Number(raw);
+      if (!wallet || isNaN(amount) || amount <= 0) {
+        showNotice('أدخل مبلغاً صحيحاً أكبر من صفر.');
+        return;
+      }
+      wallet.allocated += amount;
+      renderView();
+      showNotice(`تمت إضافة ${amount.toLocaleString('en-US')} ر.س إلى «${wallet.name}».`);
+    }
+
+    function setWalletExactBalance(id, raw) {
+      const wallet = getWalletById(id);
+      const amount = Number(raw);
+      if (!wallet || isNaN(amount) || amount < 0) {
+        showNotice('أدخل مبلغاً صحيحاً.');
+        return;
+      }
+      wallet.allocated = wallet.spent + amount;
+      renderView();
+      showNotice(`تم تعيين رصيد «${wallet.name}» المتاح إلى ${amount.toLocaleString('en-US')} ر.س.`);
+    }
+
+    function updateFallbackMode(id, mode) {
+      const wallet = getWalletById(id);
+      if (!wallet) return;
+      wallet.fallbackMode = mode;
+      if (mode === 'transfer_wallet' && (!wallet.sourceWalletId || wallet.sourceWalletId === wallet.id)) {
+        const alternative = appState.wallets.find(w => w.id !== wallet.id);
+        if (alternative) wallet.sourceWalletId = alternative.id;
+      }
+      renderView();
+      const map = {
+        none: 'لا يوجد (تتبع سالب هادئ دون سحب إضافي)',
+        topup_no_deduct: 'زيادة بدون سحب من المحافظ الأخرى',
+        transfer_wallet: 'تحويل من محفظة أخرى'
+      };
+      showNotice(`تم تحديث السلوك عند النفاد إلى: ${map[mode]}`);
+    }
+
+    function updateSourceWallet(id, sourceId) {
+      const wallet = getWalletById(id);
+      const source = getWalletById(sourceId);
+      if (!wallet || !source) return;
+      wallet.sourceWalletId = sourceId;
+      renderView();
+      showNotice(`تم اختيار «${source.name}» لتغطية الفارق عند الحاجة.`);
+    }
+
+    function addWallet(nameInput, amountInput) {
+      const name = (nameInput || '').trim();
+      const amount = Number(amountInput);
+      if (!name || isNaN(amount) || amount <= 0) {
+        showNotice('أدخل اسم المحفظة ومبلغاً صحيحاً.');
+        return;
+      }
+      appState.wallets.push({
+        id: 'w_' + Date.now(),
+        name,
+        icon: '💼',
+        allocated: amount,
+        spent: 0,
+        locked: false,
+        fallbackMode: 'none',
+        sourceWalletId: 'groceries'
+      });
+      appState.showNewWalletPanel = false;
+      renderView();
+      showNotice(`تم إنشاء محفظة «${name}» برصيد ${amount.toLocaleString('en-US')} ر.س.`);
+    }
+
+    function processTransfer(walletId, target, bankName, amountRaw, serviceType) {
+      const wallet = getWalletById(walletId);
+      const amount = Number(amountRaw);
+      const cleanTarget = (target || '').trim();
+      const mode = serviceType || appState.activeService;
+
+      if (!wallet) return;
+      if (!cleanTarget) {
+        showNotice(mode === 'bank' || mode === 'international' ? 'أدخل بيانات الحساب أو الآيبان.' : 'أدخل رقم الجوال أو الاسم.');
+        return;
+      }
+      if (isNaN(amount) || amount <= 0) {
+        showNotice('أدخل مبلغ التحويل بشكل صحيح.');
+        return;
+      }
+
+      const now = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+      wallet.spent += amount;
+
+      const channelLabels = {
+        mobile: 'تحويل سريع لرقم جوال / مدار',
+        bank: `تحويل محلي (${bankName || 'مصرف محلي'})`,
+        international: `تحويل دولي (${bankName || 'SWIFT / دولي'})`,
+        qatta: 'قطة مشاركة مصاريف',
+        request: 'طلب أموال'
+      };
+
+      const channelTitle = channelLabels[mode] || 'تحويل أموال';
+
+      appState.transactions.unshift({
+        id: Date.now(),
+        walletId: wallet.id,
+        merchant: `${channelTitle} — ${cleanTarget}`,
+        mcc: channelTitle,
+        amount,
+        time: `اليوم • ${now}`
+      });
+
+      appState.lastTransfer = {
+        refCode: 'TRF-' + Math.floor(100000 + Math.random() * 900000),
+        time: `اليوم • ${now}`,
+        channel: channelTitle,
+        recipient: cleanTarget,
+        walletIcon: wallet.icon,
+        walletName: wallet.name,
+        amount
+      };
+
+      renderView();
+      showNotice(`تم تنفيذ ${channelTitle} بقيمة ${amount.toLocaleString('en-US')} ر.س من «${wallet.name}».`);
+    }
+
+    function runRoutingEngine(targetWallet, amount, merchant, mccLabel) {
+      const now = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+      const refCode = 'MDR-' + Math.floor(100000 + Math.random() * 900000);
+
+      if (appState.cardFrozen) {
+        return {
+          approved: false,
+          refCode,
+          time: `اليوم • ${now}`,
+          merchant,
+          amount,
+          walletIcon: '❄️',
+          walletName: targetWallet.name,
+          statusBadge: 'مرفوضة • البطاقة مجمّدة',
+          headline: 'البطاقة مجمّدة حالياً',
+          detail: 'قم بفك التجميد عن بطاقة مدار لإتمام الدفع.'
+        };
+      }
+
+      if (targetWallet.locked) {
+        return {
+          approved: false,
+          refCode,
+          time: `اليوم • ${now}`,
+          merchant,
+          amount,
+          walletIcon: targetWallet.icon || '🔒',
+          walletName: targetWallet.name,
+          statusBadge: 'مرفوضة • المحفظة مقفلة',
+          headline: 'تم إيقاف الخصم لأن المحفظة مقفلة',
+          detail: `محفظة «${targetWallet.name}» مقفلة حالياً لحماية الميزانية من الصرف العشوائي.`
+        };
+      }
+
+      const available = Math.max(0, getAvailableBalance(targetWallet));
+      let coveredFromSource = 0;
+      let sourceWalletName = '';
+      let silentNegative = 0;
+
+      if (available >= amount) {
+        targetWallet.spent += amount;
+      } else {
+        const shortfall = amount - available;
+        if (targetWallet.fallbackMode === 'transfer_wallet') {
+          const source = getWalletById(targetWallet.sourceWalletId);
+          if (source && source.id !== targetWallet.id) {
+            const sourceAvail = Math.max(0, getAvailableBalance(source));
+            coveredFromSource = Math.min(sourceAvail, shortfall);
+            if (coveredFromSource > 0) {
+              source.spent += coveredFromSource;
+              targetWallet.allocated += coveredFromSource;
+              sourceWalletName = source.name;
+            }
+            const remainingShortfall = shortfall - coveredFromSource;
+            targetWallet.spent += amount;
+            if (remainingShortfall > 0) {
+              silentNegative = remainingShortfall;
+            }
+          } else {
+            targetWallet.spent += amount;
+            silentNegative = shortfall;
+          }
+        } else {
+          targetWallet.spent += amount;
+          silentNegative = shortfall;
+        }
+      }
+
+      const tx = {
+        id: Date.now(),
+        walletId: targetWallet.id,
+        merchant,
+        mcc: mccLabel,
+        amount,
+        time: `اليوم • ${now}`
+      };
+      appState.transactions.unshift(tx);
+
+      let statusBadge = 'تم الخصم تلقائياً ✓';
+      let headline = `توجيه تلقائي في الخلفية (${mccLabel})`;
+      let detail = `تم خصم ${amount.toLocaleString('en-US')} ر.س من محفظة «${targetWallet.name}» بنجاح.`;
+
+      if (coveredFromSource > 0 && silentNegative === 0) {
+        statusBadge = 'تغطية تلقائية 🔁';
+        headline = `تمت تغطية الفارق (${coveredFromSource.toLocaleString('en-US')} ر.س) من «${sourceWalletName}»`;
+        detail = `غطّى النظام الفارق تلقائياً من محفظة «${sourceWalletName}» دون تدخل منك.`;
+      } else if (coveredFromSource > 0 && silentNegative > 0) {
+        statusBadge = 'تغطية + سالب هادئ';
+        headline = `سحب ${coveredFromSource.toLocaleString('en-US')} ر.س من «${sourceWalletName}» + سالب هادئ ${silentNegative.toLocaleString('en-US')} ر.س`;
+        detail = `تم سحب ${coveredFromSource.toLocaleString('en-US')} ر.س من «${sourceWalletName}»، وسُجل الفارق المتبقي (${silentNegative.toLocaleString('en-US')} ر.س) كرصيد سالب هادئ.`;
+      } else if (silentNegative > 0) {
+        statusBadge = 'سالب هادئ 📉';
+        headline = `رصيد سالب هادئ (${silentNegative.toLocaleString('en-US')} ر.س) بدون سحب إضافي`;
+        detail = `تجاوزت العملية الرصيد المتاح؛ تم تسجيل فرق ${silentNegative.toLocaleString('en-US')} ر.س كرصيد سالب واضح في «${targetWallet.name}» دون خصم إضافي من محفظة أخرى.`;
+      }
+
+      return {
+        approved: true,
+        txId: tx.id,
+        refCode,
+        time: `اليوم • ${now}`,
+        merchant,
+        amount,
+        walletId: targetWallet.id,
+        walletIcon: targetWallet.icon || '💳',
+        walletName: targetWallet.name,
+        statusBadge,
+        headline,
+        detail
+      };
+    }
+
+    function simulateOverdraftTest(id) {
+      const wallet = getWalletById(id);
+      if (!wallet) return;
+      const testAmount = Math.max(0, getAvailableBalance(wallet)) + 150;
+      const result = runRoutingEngine(wallet, testAmount, 'تجربة تجاوز الرصيد', 'اختبار السلوك');
+      renderView();
+      showNotice(result.detail);
+    }
+
+    function learnCategoryOverride(txId, newWalletId) {
+      const tx = appState.transactions.find(t => t.id === txId);
+      const nextWallet = getWalletById(newWalletId);
+      if (!tx || !nextWallet) return;
+
+      const prevWallet = getWalletById(tx.walletId);
+      if (prevWallet && prevWallet.id !== nextWallet.id) {
+        prevWallet.spent = Math.max(0, prevWallet.spent - tx.amount);
+        nextWallet.spent += tx.amount;
+      }
+
+      tx.walletId = nextWallet.id;
+      appState.learnedMerchants[tx.merchant] = nextWallet.id;
+
+      if (appState.lastPaymentInvoice && appState.lastPaymentInvoice.txId === tx.id) {
+        appState.lastPaymentInvoice.walletId = nextWallet.id;
+        appState.lastPaymentInvoice.walletName = nextWallet.name;
+        appState.lastPaymentInvoice.walletIcon = nextWallet.icon || '💳';
+        appState.lastPaymentInvoice.statusBadge = 'تم التعلّم لمرة واحدة ✨';
+        appState.lastPaymentInvoice.detail = `تم نقل العملية إلى «${nextWallet.name}»، وسيوجه النظام مشتريات «${tx.merchant}» إليها تلقائياً في المرات القادمة.`;
+      }
+
+      renderView();
+      showNotice(`✨ تعلّم النظام ربط «${tx.merchant}» بمحفظة «${nextWallet.name}» تلقائياً.`);
+    }
+
+    function tapAtPos(merchantKey) {
+      const posCatalog = {
+        fuel_station: {
+          merchant: 'محطة الدريس',
+          amount: 90,
+          defaultWalletId: 'fuel',
+          mcc: 'وقود MCC 5541'
+        },
+        station_cafe: {
+          merchant: 'مقهى داخل محطة وقود',
+          amount: 28,
+          defaultWalletId: 'fuel',
+          mcc: appState.learnedMerchants['مقهى داخل محطة وقود'] ? 'تعلّم ذكي محفوظ' : 'وقود MCC 5541'
+        },
+        cinema_trip: {
+          merchant: 'سينما فوكس / ترفيه',
+          amount: 150,
+          defaultWalletId: 'leisure',
+          mcc: 'ترفيه MCC 7832'
+        },
+        supermarket: {
+          merchant: 'أسواق التميمي',
+          amount: 320,
+          defaultWalletId: 'groceries',
+          mcc: 'سوبرماركت MCC 5411'
+        },
+        restaurant: {
+          merchant: 'مطعم البيك',
+          amount: 65,
+          defaultWalletId: 'dining',
+          mcc: 'مطاعم MCC 5812'
+        }
+      };
+
+      const item = posCatalog[merchantKey];
+      if (!item) return;
+
+      const chosenWalletId = appState.learnedMerchants[item.merchant] || item.defaultWalletId;
+      const wallet = getWalletById(chosenWalletId);
+      appState.lastPaymentInvoice = runRoutingEngine(wallet, item.amount, item.merchant, item.mcc);
+      renderView();
+    }
+
+    function resetInvoiceView() {
+      appState.lastPaymentInvoice = null;
+      renderView();
+    }
+
+    function renderView() {
+      document.getElementById('tab-wallets').className = 'dock-btn' + (appState.tab === 'wallets' ? ' active' : '');
+      document.getElementById('tab-transfer').className = 'dock-btn' + (appState.tab === 'transfer' ? ' active' : '');
+      document.getElementById('tab-card').className = 'dock-btn card-tab' + (appState.tab === 'card' ? ' active' : '');
+      document.getElementById('tab-settings').className = 'dock-btn' + (appState.tab === 'settings' ? ' active' : '');
+
+      const container = document.getElementById('main-content');
+      if (!container) return;
+
+      if (appState.tab === 'wallets') {
+        container.innerHTML = appState.openWalletId
+          ? renderSingleWalletView(appState.openWalletId)
+          : renderWalletsHomeView();
+      } else if (appState.tab === 'transfer') {
+        container.innerHTML = renderTransferView();
+      } else if (appState.tab === 'card') {
+        container.innerHTML = renderCardPosView();
+      } else {
+        container.innerHTML = renderSettingsView();
+      }
+    }
+
+    function renderWalletsHomeView() {
+      const walletsAvail = appState.wallets.reduce((acc, w) => acc + getAvailableBalance(w), 0);
+      const totalCombined = appState.mainBalance + walletsAvail;
+      const totalBase = Math.max(1, appState.mainBalance + appState.wallets.reduce((acc, w) => acc + Math.max(0, w.allocated), 0));
+      const palette = ['#34d399', '#10b981', '#e5b95c', '#38bdf8', '#a78bfa', '#f472b6'];
+
+      return `
+        <section class="hero-card">
+          <div class="hero-meta">
+            <span class="status-indicator">
+              <span class="dot ${appState.cardFrozen ? 'frozen' : ''}"></span>
+              ${appState.cardFrozen ? 'بطاقة مدار (مجمّدة)' : 'بطاقة مدار الذكية'}
+            </span>
+            <span class="num ltr">•••• 4829</span>
+          </div>
+
+          <div class="hero-balance-block">
+            <div class="hero-balance-line">
+              <button type="button" class="icon-circle-btn" onclick="toggleAmountsVisibility()" aria-label="إخفاء أو إظهار الرصيد">
+                ${appState.hideAmounts
+                  ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
+                  : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`
+                }
+              </button>
+              <div class="hero-amount num ltr">${formatSar(appState.mainBalance)}</div>
+            </div>
+            <div class="hero-subtitle">الرصيد العام في البطاقة • إجمالي الكل مع المحافظ: <span class="num ltr">${formatSar(totalCombined)}</span></div>
+          </div>
+
+          <div class="action-strip">
+            <button type="button" class="action-tile primary-add" onclick="appState.showAddFundsPanel=!appState.showAddFundsPanel;appState.showCardsPanel=false;appState.showNewWalletPanel=false;renderView();">
+              <span>＋</span>
+              <span>إضافة أموال</span>
+            </button>
+            <button type="button" class="action-tile" onclick="appState.showCardsPanel=!appState.showCardsPanel;appState.showAddFundsPanel=false;appState.showNewWalletPanel=false;renderView();">
+              <span>💳</span>
+              <span>البطايق</span>
+            </button>
+            <button type="button" class="action-tile" onclick="appState.showNewWalletPanel=!appState.showNewWalletPanel;appState.showAddFundsPanel=false;appState.showCardsPanel=false;renderView();">
+              <span>📁</span>
+              <span>محفظة جديدة</span>
+            </button>
+          </div>
+
+          <div class="drawer-box">
+            <button type="button" class="drawer-trigger" onclick="toggleDistributionDrawer()">
+              <span>توزيع الرصيد العام والمحافظ</span>
+              <span>${appState.showDistribution ? '▲' : '▼'}</span>
+            </button>
+            ${appState.showDistribution ? `
+              <div class="drawer-content">
+                <div class="stacked-meter">
+                  <div style="width:${Math.max(8, Math.round((Math.max(0, appState.mainBalance) / totalBase) * 100))}%;background:#34d399;border-radius:99px;"></div>
+                  ${appState.wallets.map((w, idx) => {
+                    const widthPct = Math.max(5, Math.round((Math.max(0, w.allocated) / totalBase) * 100));
+                    return `<div style="width:${widthPct}%;background:${palette[(idx + 1) % palette.length]};border-radius:99px;"></div>`;
+                  }).join('')}
+                </div>
+                <div class="legend-list">
+                  <div class="legend-row">
+                    <span class="legend-label">
+                      <span style="width:7px;height:7px;border-radius:50%;background:#34d399;flex-shrink:0;"></span>
+                      <span>الرصيد العام</span>
+                    </span>
+                    <span class="num ltr" style="font-weight:700;">${appState.mainBalance.toLocaleString('en-US')}</span>
+                  </div>
+                  ${appState.wallets.map((w, idx) => `
+                    <div class="legend-row">
+                      <span class="legend-label">
+                        <span style="width:7px;height:7px;border-radius:50%;background:${palette[(idx + 1) % palette.length]};flex-shrink:0;"></span>
+                        <span>${w.name}</span>
+                      </span>
+                      <span class="num ltr" style="font-weight:700;">${getAvailableBalance(w).toLocaleString('en-US')}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </section>
+
+        ${appState.showAddFundsPanel ? `
+          <section class="card-box" style="border-color:rgba(52,211,153,0.45);">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <strong style="font-size:12px;color:var(--emerald-light);">＋ إضافة أموال للرصيد العام في البطاقة</strong>
+              <button type="button" onclick="appState.showAddFundsPanel=false;renderView();" style="background:none;border:none;color:var(--text-secondary);font-family:inherit;font-size:11px;cursor:pointer;">إغلاق</button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <span style="font-size:10px;color:var(--text-secondary);">من حساب أو بطاقة خارجية:</span>
+              <select class="field-select" onchange="appState.externalSource=this.value;">
+                <option value="مصرف الراجحي •••• 7104" ${appState.externalSource === 'مصرف الراجحي •••• 7104' ? 'selected' : ''}>🏦 مصرف الراجحي •••• 7104</option>
+                <option value="البنك الأهلي SNB •••• 3918" ${appState.externalSource === 'البنك الأهلي SNB •••• 3918' ? 'selected' : ''}>🏦 البنك الأهلي SNB •••• 3918</option>
+                <option value="Apple Pay • بطاقة خارجية" ${appState.externalSource === 'Apple Pay • بطاقة خارجية' ? 'selected' : ''}> Apple Pay • بطاقة خارجية</option>
+              </select>
+
+              <div style="display:flex;gap:8px;">
+                <input id="deposit-amount-input" class="field-input num ltr" type="number" min="1" placeholder="المبلغ بالريال" />
+                <button type="button" class="btn-emerald" onclick="depositToMainCard(document.getElementById('deposit-amount-input').value)">
+                  إيداع في البطاقة
+                </button>
+              </div>
+
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-dark" style="flex:1;padding:6px;" onclick="document.getElementById('deposit-amount-input').value=250">+250</button>
+                <button type="button" class="btn-dark" style="flex:1;padding:6px;" onclick="document.getElementById('deposit-amount-input').value=500">+500</button>
+                <button type="button" class="btn-dark" style="flex:1;padding:6px;" onclick="document.getElementById('deposit-amount-input').value=1500">+1,500</button>
+              </div>
+              <div style="font-size:10px;color:var(--text-secondary);">ينضاف المبلغ مباشرة إلى الرصيد العام للبطاقة دون إجبارك على توزيعه على محفظة الآن.</div>
+            </div>
+          </section>
+        ` : ''}
+
+        ${appState.lastDeposit ? `
+          <section class="invoice-card" style="padding:14px;gap:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:11px;font-weight:800;color:var(--emerald-light);">✓ تمت إضافة الأموال إلى البطاقة الرئيسية</span>
+              <button type="button" onclick="appState.lastDeposit=null;renderView();" style="background:none;border:none;color:var(--text-secondary);font-family:inherit;font-size:11px;cursor:pointer;">إخفاء</button>
+            </div>
+            <div class="num ltr" style="font-size:22px;font-weight:800;color:#ffffff;">+${appState.lastDeposit.amount.toLocaleString('en-US')} ر.س</div>
+            <div class="invoice-line" style="padding:7px 10px;font-size:11px;">
+              <span style="color:var(--text-secondary);">المصدر الخارجي</span>
+              <strong>${appState.lastDeposit.source}</strong>
+            </div>
+            <div class="invoice-line" style="padding:7px 10px;font-size:11px;">
+              <span style="color:var(--text-secondary);">الرصيد العام الحالي</span>
+              <strong class="num ltr">${appState.mainBalance.toLocaleString('en-US')} ر.س</strong>
+            </div>
+          </section>
+        ` : ''}
+
+        ${appState.showCardsPanel ? `
+          <section class="card-box" style="border-color:rgba(229,185,92,0.4);">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <strong style="font-size:12px;color:var(--gold);">💳 البطايق</strong>
+              <button type="button" onclick="appState.showCardsPanel=false;renderView();" style="background:none;border:none;color:var(--text-secondary);font-family:inherit;font-size:11px;cursor:pointer;">إغلاق</button>
+            </div>
+            <div class="inner-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <div>
+                  <div style="font-size:12px;font-weight:800;">بطاقة مدار الأساسية (مدى)</div>
+                  <div class="num ltr" style="font-size:11px;color:var(--text-secondary);margin-top:2px;">4580 •••• •••• 4829</div>
+                </div>
+                <button type="button" class="btn-dark" onclick="appState.cardFrozen=!appState.cardFrozen;renderView();showNotice(appState.cardFrozen?'❄️ تم تجميد البطاقة مؤقتاً.':'✅ تم فك التجميد عن البطاقة.');">
+                  ${appState.cardFrozen ? 'فك التجميد' : 'تجميد البطاقة'}
+                </button>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--border-subtle);font-size:11px;">
+                <span>تجربة الدفع الفوري في نقاط البيع</span>
+                <button type="button" class="btn-emerald" style="padding:6px 11px;font-size:11px;" onclick="setTab('card')">بطاقتي ←</button>
+              </div>
+            </div>
+          </section>
+        ` : ''}
+
+        ${appState.showNewWalletPanel ? `
+          <section class="card-box" style="border-color:rgba(52,211,153,0.4);">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <strong style="font-size:12px;">إنشاء محفظة جديدة</strong>
+              <button type="button" onclick="appState.showNewWalletPanel=false;renderView();" style="background:none;border:none;color:var(--text-secondary);font-family:inherit;font-size:11px;cursor:pointer;">إلغاء</button>
+            </div>
+            <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+              <input id="new-wallet-name" class="field-input" type="text" placeholder="اسم المحفظة (مثلاً: السفر)" />
+              <input id="new-wallet-amount" class="field-input num ltr" type="number" min="1" placeholder="المبلغ" />
+            </div>
+            <button type="button" class="btn-emerald" onclick="addWallet(document.getElementById('new-wallet-name').value, document.getElementById('new-wallet-amount').value)">
+              إضافة المحفظة
+            </button>
+          </section>
+        ` : ''}
+
+        <div class="section-head">
+          <h2 class="section-heading">محافظ (${appState.wallets.length})</h2>
+          <span class="section-note">اضغط للدخول والتحكم</span>
+        </div>
+
+        <section class="wallets-grid">
+          ${appState.wallets.map(w => {
+            const avail = getAvailableBalance(w);
+            const isNeg = avail < 0;
+            const ratio = w.allocated > 0 ? Math.max(0, Math.min(100, Math.round((Math.max(0, avail) / w.allocated) * 100))) : 0;
+            const ruleText = w.fallbackMode === 'transfer_wallet'
+              ? 'تغطية تلقائية'
+              : (w.fallbackMode === 'topup_no_deduct' ? 'زيادة بدون سحب' : 'مستقلة');
+
+            return `
+              <button type="button" class="wallet-tile ${isNeg ? 'negative' : ''}" onclick="openWalletPage('${w.id}')">
+                <div class="tile-top">
+                  <span class="state-badge ${w.locked ? 'locked' : 'open'}">
+                    <span style="width:5px;height:5px;border-radius:50%;background:currentColor;"></span>
+                    ${w.locked ? 'مقفلة' : 'مفتوحة'}
+                  </span>
+                  <span class="tile-mode">${ruleText}</span>
+                </div>
+
+                <div class="tile-balance num ltr ${isNeg ? 'negative' : ''}">${formatSar(avail)}</div>
+
+                <div class="tile-bottom">
+                  <div class="tile-name-row">
+                    <span class="tile-name">${w.icon} ${w.name}</span>
+                    <span style="color:var(--emerald-light);">←</span>
+                  </div>
+                  <div class="meter-track">
+                    <div class="meter-fill" style="width:${ratio}%;background:${isNeg ? '#fb7185' : (w.locked ? '#fbbf24' : '#34d399')};"></div>
+                  </div>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </section>
+      `;
+    }
+
+    function renderSingleWalletView(walletId) {
+      const w = getWalletById(walletId);
+      if (!w) return renderWalletsHomeView();
+
+      const avail = getAvailableBalance(w);
+      const isNeg = avail < 0;
+      const otherWallets = appState.wallets.filter(item => item.id !== w.id);
+      const walletTxs = appState.transactions.filter(t => t.walletId === w.id);
+
+      return `
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <button type="button" class="btn-dark" onclick="backToWallets()" style="padding:7px 12px;">→ محافظ</button>
+          <span style="font-size:11px;color:var(--text-secondary);font-weight:700;">صفحة المحفظة المستقلة</span>
+        </div>
+
+        <section class="card-box">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--border-subtle);">
+            <div>
+              <div style="font-size:12px;font-weight:800;color:var(--emerald-light);">${w.icon} ${w.name}</div>
+              <div class="num ltr" style="font-size:28px;font-weight:800;margin-top:4px;color:${isNeg ? 'var(--rose-text)' : '#ffffff'};">
+                ${avail.toLocaleString('en-US')} ر.س
+              </div>
+              <div class="num" style="font-size:11px;color:var(--text-secondary);margin-top:2px;">
+                الميزانية المخصصة: ${w.allocated.toLocaleString('en-US')} ر.س
+              </div>
+            </div>
+
+            <button type="button" onclick="toggleLockInsideWallet('${w.id}')"
+              style="padding:9px 14px;border-radius:13px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;border:1px solid ${w.locked ? '#fbbf24' : 'rgba(52,211,153,0.4)'};background:${w.locked ? '#fbbf24' : 'var(--emerald-mid)'};color:${w.locked ? '#070e0b' : '#ffffff'};">
+              ${w.locked ? '🔒 مقفلة' : '🔓 مفتوحة'}
+            </button>
+          </div>
+
+          <div style="background:rgba(24,42,35,0.72);border:1px solid var(--border-subtle);border-radius:13px;padding:10px 12px;font-size:11px;color:#cbd5e1;line-height:1.55;">
+            🛡️ القفل يمنع الصرف العشوائي عبر الشبكة، ولا يوقف الاستقطاعات والالتزامات النظامية.
+          </div>
+
+          ${isNeg ? `
+            <div style="background:var(--rose-bg);border:1px solid var(--rose-border);border-radius:13px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--rose-text);font-weight:700;">
+              <span>رصيد سالب هادئ مسجل</span>
+              <span class="num ltr">${avail.toLocaleString('en-US')} ر.س</span>
+            </div>
+          ` : ''}
+
+          <div class="inner-box">
+            <strong style="font-size:12px;">إدارة رصيد المحفظة</strong>
+            <div style="display:flex;gap:7px;">
+              <input id="wallet-amt-field" class="field-input num ltr" type="number" min="0" placeholder="المبلغ" style="width:105px;flex-shrink:0;" />
+              <button type="button" class="btn-emerald" style="flex:1;" onclick="addBalanceToWallet('${w.id}', document.getElementById('wallet-amt-field').value)">+ إضافة</button>
+              <button type="button" class="btn-dark" onclick="setWalletExactBalance('${w.id}', document.getElementById('wallet-amt-field').value)">تعيين</button>
+            </div>
+          </div>
+
+          <div class="inner-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <strong style="font-size:12px;">عند نفاد الرصيد</strong>
+              <button type="button" onclick="simulateOverdraftTest('${w.id}')" style="background:none;border:none;color:var(--amber-text);font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;">
+                تجربة تجاوز الرصيد
+              </button>
+            </div>
+
+            <select class="field-select" onchange="updateFallbackMode('${w.id}', this.value)">
+              <option value="none" ${w.fallbackMode === 'none' ? 'selected' : ''}>لا يوجد (تتبع سالب هادئ دون سحب إضافي)</option>
+              <option value="topup_no_deduct" ${w.fallbackMode === 'topup_no_deduct' ? 'selected' : ''}>زيادة بدون سحب من المحافظ الأخرى</option>
+              <option value="transfer_wallet" ${w.fallbackMode === 'transfer_wallet' ? 'selected' : ''}>تحويل من محفظة أخرى</option>
+            </select>
+
+            ${w.fallbackMode === 'topup_no_deduct' ? `
+              <button type="button" class="btn-emerald" style="background:rgba(16,185,129,0.16);color:var(--emerald-light);" onclick="addBalanceToWallet('${w.id}', 200)">
+                +200 ر.س زيادة فورية بدون سحب
+              </button>
+            ` : ''}
+
+            ${w.fallbackMode === 'transfer_wallet' && otherWallets.length > 0 ? `
+              <div style="display:flex;flex-direction:column;gap:5px;">
+                <span style="font-size:11px;color:var(--text-secondary);">المحفظة البديلة لتغطية الفارق:</span>
+                <select class="field-select" style="color:var(--emerald-light);" onchange="updateSourceWallet('${w.id}', this.value)">
+                  ${otherWallets.map(other => `
+                    <option value="${other.id}" ${w.sourceWalletId === other.id ? 'selected' : ''}>
+                      ${other.icon} ${other.name} (المتاح: ${getAvailableBalance(other).toLocaleString('en-US')} ر.س)
+                    </option>
+                  `).join('')}
+                </select>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="inner-box">
+            <strong style="font-size:12px;">العمليات وتصحيح الفئة لمرة واحدة</strong>
+            ${walletTxs.length === 0 ? `
+              <div style="font-size:11px;color:var(--text-secondary);padding:4px 0;">لا توجد عمليات مسجلة في هذه المحفظة حالياً.</div>
+            ` : walletTxs.map(tx => `
+              <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:13px;padding:10px;display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <div>
+                    <div style="font-size:12px;font-weight:700;">${tx.merchant}</div>
+                    <div style="font-size:10px;color:var(--text-secondary);">${tx.mcc} • ${tx.time}</div>
+                  </div>
+                  <div class="num ltr" style="font-size:12px;font-weight:800;color:var(--emerald-light);">${tx.amount.toLocaleString('en-US')} ر.س</div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:6px;border-top:1px solid var(--border-subtle);">
+                  <span style="font-size:10px;color:var(--text-secondary);">تصحيح الفئة لمرة واحدة:</span>
+                  <select class="field-select" style="width:auto;padding:4px 8px;font-size:11px;" onchange="learnCategoryOverride(${tx.id}, this.value)">
+                    ${appState.wallets.map(opt => `
+                      <option value="${opt.id}" ${opt.id === tx.walletId ? 'selected' : ''}>${opt.name}</option>
+                    `).join('')}
+                  </select>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderTransferView() {
+      const tr = appState.lastTransfer;
+      const srv = appState.activeService;
+
+      const transferServices = [
+        { key: 'bank', icon: '🏛️', label: 'التحويل المحلي' },
+        { key: 'international', icon: '🌐', label: 'التحويل الدولي' },
+        { key: 'mobile', icon: '⚡', label: 'تحويل جوال / مدار' },
+        { key: 'request', icon: '↩️', label: 'طلبات الأموال' }
+      ];
+
+      const utilityServices = [
+        { key: 'allocate', icon: '🎯', label: 'توزيع الرصيد العام', gold: true },
+        { key: 'history', icon: '🧾', label: 'جميع العمليات', gold: true }
+      ];
+
+      return `
+        <section class="hero-card" style="padding:15px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <strong style="font-size:16px;">الخدمات والحوالات</strong>
+              <div style="font-size:11px;color:rgba(209,250,229,0.78);margin-top:2px;">تحويل بنكي، دولي، أو لمحفظة مدار مع متابعة العمليات</div>
+            </div>
+            <div style="text-align:left;">
+              <div style="font-size:10px;color:rgba(209,250,229,0.72);">الرصيد العام</div>
+              <div class="num ltr" style="font-size:13px;font-weight:800;color:var(--emerald-light);">${appState.mainBalance.toLocaleString('en-US')} ر.س</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="section-head">
+          <h2 class="section-heading">الحوالات</h2>
+          <span class="section-note">اختر وسيلة التحويل</span>
+        </div>
+
+        <section class="services-grid">
+          ${transferServices.map(item => `
+            <button type="button" class="service-tile ${srv === item.key ? 'active-service' : ''}" onclick="appState.activeService='${item.key}';appState.lastTransfer=null;renderView();">
+              <div class="service-icon-ring">${item.icon}</div>
+              <span class="service-label">${item.label}</span>
+            </button>
+          `).join('')}
+        </section>
+
+        <div class="section-head">
+          <h2 class="section-heading">الحسابات والعمليات</h2>
+          <span class="section-note">إدارة وتوزيع</span>
+        </div>
+
+        <section class="services-grid">
+          ${utilityServices.map(item => `
+            <button type="button" class="service-tile ${srv === item.key ? 'active-service' : ''}" onclick="appState.activeService='${item.key}';appState.lastTransfer=null;renderView();">
+              <div class="service-icon-ring gold-ring">${item.icon}</div>
+              <span class="service-label">${item.label}</span>
+            </button>
+          `).join('')}
+        </section>
+
+        ${tr ? `
+          <section class="invoice-card">
+            <div style="text-align:center;">
+              <span style="padding:4px 12px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(16,185,129,0.16);color:var(--emerald-light);">
+                ✓ تمت العملية بنجاح
+              </span>
+              <div class="num ltr" style="font-size:26px;font-weight:800;margin-top:8px;">${tr.amount.toLocaleString('en-US')} ر.س</div>
+              <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">${tr.channel} • ${tr.time}</div>
+            </div>
+            <div class="perforation"></div>
+            <div class="invoice-line">
+              <span style="color:var(--text-secondary);">الطرف / الوجهة</span>
+              <strong class="ltr">${tr.recipient}</strong>
+            </div>
+            <div class="invoice-line">
+              <span style="color:var(--text-secondary);">المحفظة المخصومة</span>
+              <strong>${tr.walletIcon} ${tr.walletName}</strong>
+            </div>
+            <div class="invoice-line">
+              <span style="color:var(--text-secondary);">رقم المرجع</span>
+              <strong class="num ltr">${tr.refCode}</strong>
+            </div>
+            <button type="button" class="btn-emerald" onclick="appState.lastTransfer=null;renderView();">إجراء عملية جديدة ↻</button>
+          </section>
+        ` : (srv === 'allocate' ? `
+          <section class="card-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <strong style="font-size:12px;color:var(--emerald-light);">🎯 توزيع الرصيد العام على المحافظ</strong>
+              <span class="num ltr" style="font-size:11px;font-weight:800;">العام: ${appState.mainBalance.toLocaleString('en-US')} ر.س</span>
+            </div>
+            <select id="alloc-target-wallet" class="field-select">
+              ${appState.wallets.map(w => `<option value="${w.id}">${w.icon} ${w.name} (الحالي: ${getAvailableBalance(w).toLocaleString('en-US')} ر.س)</option>`).join('')}
+            </select>
+            <div style="display:flex;gap:8px;">
+              <input id="alloc-amount-input" class="field-input num ltr" type="number" min="1" placeholder="المبلغ للتوزيع" />
+              <button type="button" class="btn-emerald" onclick="allocateFromMainBalance(document.getElementById('alloc-target-wallet').value, document.getElementById('alloc-amount-input').value)">توزيع</button>
+            </div>
+          </section>
+        ` : (srv === 'history' ? `
+          <section class="card-box">
+            <strong style="font-size:12px;">🧾 جميع العمليات (${appState.transactions.length})</strong>
+            ${appState.transactions.slice(0, 7).map(tx => {
+              const w = tx.walletId ? getWalletById(tx.walletId) : null;
+              return `
+                <div class="inner-box" style="padding:10px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                    <div>
+                      <div style="font-size:12px;font-weight:700;">${tx.merchant}</div>
+                      <div style="font-size:10px;color:var(--text-secondary);">${w ? `${w.icon} ${w.name}` : 'الرصيد العام'} • ${tx.time}</div>
+                    </div>
+                    <div class="num ltr" style="font-size:12px;font-weight:800;color:var(--emerald-light);">${tx.amount.toLocaleString('en-US')} ر.س</div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </section>
+        ` : `
+          <section class="card-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <strong style="font-size:12px;">${
+                srv === 'bank' ? '🏛️ التحويل المحلي (بنك / آيبان)'
+                : srv === 'international' ? '🌐 التحويل الدولي'
+                : srv === 'request' ? '↩️ طلب أموال'
+                : '⚡ تحويل لمحفظة مدار / رقم جوال'
+              }</strong>
+              <span style="font-size:10px;color:var(--emerald-light);font-weight:700;">فوري</span>
+            </div>
+
+            <div class="inner-box">
+              <strong style="font-size:11px;">المحفظة المخصوم منها</strong>
+              <select id="tr-source-wallet" class="field-select">
+                ${appState.wallets.map(w => `<option value="${w.id}">${w.icon} ${w.name} (المتاح: ${getAvailableBalance(w).toLocaleString('en-US')} ر.س)</option>`).join('')}
+              </select>
+            </div>
+
+            ${(srv === 'bank' || srv === 'international') ? `
+              <div class="inner-box">
+                <strong style="font-size:11px;">${srv === 'international' ? 'الدولة والبنك الدولي / SWIFT' : 'البنك ورقم الآيبان (IBAN)'}</strong>
+                <select id="tr-bank-select" class="field-select">
+                  ${srv === 'international' ? `
+                    <option value="الإمارات • بنك دبي الإسلامي">الإمارات • بنك دبي الإسلامي</option>
+                    <option value="بريطانيا • HSBC UK">بريطانيا • HSBC UK</option>
+                    <option value="أمريكا • Chase">أمريكا • Chase</option>
+                  ` : `
+                    <option value="مصرف الراجحي">مصرف الراجحي</option>
+                    <option value="البنك الأهلي السعودي SNB">البنك الأهلي السعودي SNB</option>
+                    <option value="بنك الرياض">بنك الرياض</option>
+                    <option value="بنك الإنماء">بنك الإنماء</option>
+                  `}
+                </select>
+                <input id="tr-recipient-input" class="field-input num ltr" type="text" placeholder="${srv === 'international' ? 'IBAN / SWIFT Code' : 'SA00 0000 0000 0000 0000 0000'}" />
+              </div>
+            ` : `
+              <div class="inner-box">
+                <strong style="font-size:11px;">${srv === 'request' ? 'رقم جوال الشخص المطلوب منه' : 'رقم الجوال أو حساب مدار'}</strong>
+                <input id="tr-recipient-input" class="field-input num ltr" type="text" placeholder="05XXXXXXXX" />
+              </div>
+            `}
+
+            <div class="inner-box">
+              <strong style="font-size:11px;">المبلغ (ر.س)</strong>
+              <input id="tr-amount-input" class="field-input num ltr" type="number" min="1" placeholder="0" />
+            </div>
+
+            <button type="button" class="btn-emerald" style="padding:12px;" onclick="processTransfer(
+              document.getElementById('tr-source-wallet').value,
+              document.getElementById('tr-recipient-input').value,
+              document.getElementById('tr-bank-select') ? document.getElementById('tr-bank-select').value : '',
+              document.getElementById('tr-amount-input').value,
+              '${srv}'
+            )">
+              ${srv === 'request' ? 'إرسال طلب المبلغ' : 'إتمام التحويل الآن'}
+            </button>
+          </section>
+        `))}
+      `;
+    }
+
+    function renderCardPosView() {
+      const learnedCafeWalletId = appState.learnedMerchants['مقهى داخل محطة وقود'];
+      const learnedCafeWallet = learnedCafeWalletId ? getWalletById(learnedCafeWalletId) : null;
+      const invoice = appState.lastPaymentInvoice;
+
+      const merchants = [
+        { key: 'fuel_station', icon: '⛽', name: 'محطة الدريس', sub: 'وقود MCC 5541 ← يخصم تلقائياً من البنزين', amount: '90 ر.س', color: 'var(--emerald-light)' },
+        {
+          key: 'station_cafe',
+          icon: '☕',
+          name: 'مقهى داخل محطة وقود',
+          sub: learnedCafeWallet ? `✨ مُعلّم تلقائياً ← ${learnedCafeWallet.name}` : 'مسجل كـ MCC 5541 — عدّله مرة واحدة ليتعلمه النظام',
+          amount: '28 ر.س',
+          color: '#5eead4'
+        },
+        { key: 'cinema_trip', icon: '🎬', name: 'سينما فوكس / ترفيه', sub: 'يختبر حالة قفل محفظة «الترفيه والكشتات»', amount: '150 ر.س', color: 'var(--amber-text)' },
+        { key: 'supermarket', icon: '🛒', name: 'أسواق التميمي', sub: 'سوبرماركت MCC 5411 ← يخصم من المقاضي', amount: '320 ر.س', color: 'var(--emerald-light)' },
+        { key: 'restaurant', icon: '🍽️', name: 'مطعم البيك', sub: 'مطاعم MCC 5812 ← يخصم من المطاعم والقهوة', amount: '65 ر.س', color: 'var(--emerald-light)' }
+      ];
+
+      return `
+        <section class="payment-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong style="font-size:16px;">مدار</strong>
+              <span style="font-size:10px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,0.15);color:#d1fae5;">مدى • Apple Pay</span>
+            </div>
+            <div style="width:34px;height:34px;border-radius:50%;background:rgba(52,211,153,0.16);border:1px solid rgba(52,211,153,0.35);display:flex;align-items:center;justify-content:center;color:#a7f3d0;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M8.5 14.5a3.5 3.5 0 0 1 0-5M12 17a7 7 0 0 1 0-10M15.5 19.5a10.5 10.5 0 0 1 0-15" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin:18px 0;">
+            <div class="emv-chip"></div>
+            <div style="text-align:left;">
+              <div style="font-size:11px;font-weight:800;color:#a7f3d0;">
+                <span class="dot ${appState.cardFrozen || (invoice && !invoice.approved) ? 'frozen' : ''}"></span>
+                ${appState.cardFrozen ? 'البطاقة مجمّدة حالياً' : (invoice ? (invoice.approved ? 'اكتملت العملية وتم الخصم' : 'تم إيقاف العملية بالقفل') : 'جاهزة للدفع اللاتلامسي NFC')}
+              </div>
+              <div style="font-size:10px;color:rgba(209,250,229,0.75);margin-top:3px;">التوجيه بين المحافظ يتم تلقائياً بالخلفية</div>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid rgba(255,255,255,0.12);font-size:11px;">
+            <span style="color:rgba(236,253,245,0.85);">بطاقة موحّدة لكل المحافظ</span>
+            <span class="num ltr" style="font-weight:700;letter-spacing:1.5px;">•••• •••• •••• 4829</span>
+          </div>
+        </section>
+
+        ${invoice ? `
+          <section class="invoice-card ${invoice.approved ? '' : 'declined'}">
+            <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div style="width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;background:${invoice.approved ? 'rgba(16,185,129,0.2)' : 'var(--amber-bg)'};border:1px solid ${invoice.approved ? 'rgba(52,211,153,0.45)' : 'var(--amber-border)'};color:${invoice.approved ? 'var(--emerald-light)' : 'var(--amber-text)'};">
+                ${invoice.approved ? '✓' : '🔒'}
+              </div>
+              <span style="padding:4px 12px;border-radius:99px;font-size:11px;font-weight:800;background:${invoice.approved ? 'rgba(16,185,129,0.14)' : 'var(--amber-bg)'};color:${invoice.approved ? 'var(--emerald-light)' : 'var(--amber-text)'};">
+                ${invoice.approved ? 'فاتورة عملية دفع • تمت بنجاح' : 'إشعار رفض عملية دفع'}
+              </span>
+              <div class="num ltr" style="font-size:28px;font-weight:800;color:${invoice.approved ? '#ffffff' : 'var(--amber-text)'};">
+                ${invoice.amount.toLocaleString('en-US')} ر.س
+              </div>
+              <div style="font-size:11px;color:var(--text-secondary);">${invoice.merchant} • ${invoice.time}</div>
+            </div>
+
+            <div class="perforation"></div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div class="invoice-line">
+                <span style="color:var(--text-secondary);">المحفظة المخصومة</span>
+                <strong>${invoice.walletIcon} ${invoice.walletName}</strong>
+              </div>
+              <div class="invoice-line">
+                <span style="color:var(--text-secondary);">حالة التوجيه</span>
+                <strong style="color:var(--emerald-light);">${invoice.statusBadge}</strong>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 6px;font-size:11px;">
+                <span style="color:var(--text-secondary);">رقم العملية</span>
+                <span class="num ltr" style="color:#cbd5e1;font-weight:700;">${invoice.refCode}</span>
+              </div>
+            </div>
+
+            <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:14px;padding:10px 12px;font-size:11px;line-height:1.55;">
+              <div style="font-weight:800;color:var(--emerald-light);margin-bottom:2px;">${invoice.headline}</div>
+              <div style="color:var(--text-secondary);">${invoice.detail}</div>
+            </div>
+
+            ${invoice.approved ? `
+              <div style="background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span style="font-size:11px;font-weight:700;color:var(--emerald-light);">تصحيح الفئة لمرة واحدة:</span>
+                <select class="field-select" style="width:auto;padding:5px 9px;font-size:11px;" onchange="learnCategoryOverride(${invoice.txId}, this.value)">
+                  ${appState.wallets.map(w => `
+                    <option value="${w.id}" ${w.id === invoice.walletId ? 'selected' : ''}>${w.icon} ${w.name}</option>
+                  `).join('')}
+                </select>
+              </div>
+            ` : ''}
+
+            <button type="button" class="btn-emerald" style="padding:12px;" onclick="resetInvoiceView()">
+              إجراء عملية دفع جديدة ↻
+            </button>
+          </section>
+        ` : `
+          <div class="section-head">
+            <h2 class="section-heading">اختر متجراً لتمرير البطاقة (POS)</h2>
+            <span style="font-size:10px;color:var(--emerald-light);font-weight:700;">اضغط للدفع الفوري</span>
+          </div>
+
+          <section class="card-box" style="padding:11px;gap:8px;">
+            ${merchants.map(m => `
+              <button type="button" class="merchant-row" onclick="tapAtPos('${m.key}')">
+                <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                  <div class="merchant-badge">${m.icon}</div>
+                  <div style="min-width:0;">
+                    <div style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.name}</div>
+                    <div style="font-size:10px;color:var(--text-secondary);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.sub}</div>
+                  </div>
+                </div>
+                <div style="text-align:left;flex-shrink:0;">
+                  <div class="num ltr" style="font-size:13px;font-weight:800;color:${m.color};">${m.amount}</div>
+                  <div style="font-size:9px;color:var(--text-secondary);margin-top:2px;">مرّر البطاقة ←</div>
+                </div>
+              </button>
+            `).join('')}
+          </section>
+        `}
+      `;
+    }
+
+    function renderSettingsView() {
+      const learnedEntries = Object.entries(appState.learnedMerchants);
+
+      return `
+        <section class="hero-card" style="padding:16px;">
+          <strong style="font-size:16px;">إعدادات مدار | MADAR</strong>
+          <p style="font-size:11px;color:rgba(209,250,229,0.78);margin-top:3px;">إدارة الخصوصية، حالة البطاقة، التعلّم الذكي، وإعادة ضبط البيانات</p>
+        </section>
+
+        <section class="card-box">
+          <div class="inner-box" style="flex-direction:row;align-items:center;justify-content:space-between;">
+            <div>
+              <strong style="font-size:12px;">إخفاء الأرصدة في الواجهة</strong>
+              <div style="font-size:10px;color:var(--text-secondary);margin-top:2px;">إخفاء المبالغ لحماية الخصوصية</div>
+            </div>
+            <button type="button" class="btn-dark" onclick="toggleAmountsVisibility()">${appState.hideAmounts ? 'إظهار' : 'إخفاء'}</button>
+          </div>
+
+          <div class="inner-box" style="flex-direction:row;align-items:center;justify-content:space-between;">
+            <div>
+              <strong style="font-size:12px;">حالة بطاقة مدار</strong>
+              <div style="font-size:10px;color:var(--text-secondary);margin-top:2px;">${appState.cardFrozen ? 'البطاقة مجمّدة حالياً' : 'البطاقة نشطة وجاهزة للدفع'}</div>
+            </div>
+            <button type="button" class="btn-dark" onclick="appState.cardFrozen=!appState.cardFrozen;renderView();">${appState.cardFrozen ? 'فك التجميد' : 'تجميد'}</button>
+          </div>
+
+          <div class="inner-box">
+            <strong style="font-size:12px;">التصنيفات المتعلّمة تلقائياً (${learnedEntries.length})</strong>
+            ${learnedEntries.length === 0 ? `
+              <div style="font-size:10px;color:var(--text-secondary);">لم يتم تعديل أي تاجر يدوياً بعد. عند تصحيح فئة أي عملية لمرة واحدة سيظهر هنا.</div>
+            ` : learnedEntries.map(([merchant, walletId]) => {
+              const targetW = getWalletById(walletId);
+              return `
+                <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;background:var(--bg-surface);padding:8px 10px;border-radius:11px;">
+                  <span>${merchant}</span>
+                  <strong style="color:var(--emerald-light);">← ${targetW ? targetW.name : walletId}</strong>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="inner-box" style="flex-direction:row;align-items:center;justify-content:space-between;">
+            <div>
+              <strong style="font-size:12px;">إعادة ضبط المحافظ والعمليات</strong>
+              <div style="font-size:10px;color:var(--text-secondary);margin-top:2px;">استرجاع القيم والعمليات الافتراضية</div>
+            </div>
+            <button type="button" class="btn-emerald" onclick="resetPrototype()">إعادة ضبط</button>
+          </div>
+
+          <div class="inner-box">
+            <strong style="font-size:12px;">عن نظام مدار</strong>
+            <p style="font-size:11px;color:var(--text-secondary);line-height:1.6;">
+              بطاقة واحدة متعددة المحافظ بتوجيه تلقائي ذكي حسب نشاط التاجر، وتحكم مستقل بكل محفظة وقواعد نفاد الرصيد دون إيقاف الالتزامات النظامية.
+            </p>
+          </div>
+        </section>
+      `;
+    }
+
+    renderView();
+  </script>
+</body>
+</html>
